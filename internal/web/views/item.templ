@@ -1,0 +1,68 @@
+package views
+
+import (
+	"fmt"
+	"fun-todo-go/internal/domain"
+	"strings"
+)
+
+func badgeClass(s domain.Status) string {
+	// Fun colorful: todo=primary (blue), doing=secondary (purple), done=success (green)
+	switch s {
+	case domain.StatusTodo:
+		return "badge badge-primary"
+	case domain.StatusDoing:
+		return "badge badge-secondary"
+	case domain.StatusDone:
+		return "badge badge-success"
+	}
+	return "badge"
+}
+
+func stars(n int) string {
+	if n < 0 {
+		n = 0
+	}
+	if n > 3 {
+		n = 3
+	}
+	return strings.Repeat("⭐", n)
+}
+
+templ Item(it domain.Todo) {
+	<div class="card bg-base-100 shadow-xl border border-base-200 hover:shadow-2xl transition rounded-2xl">
+		<div class="card-body gap-3">
+			<div class="flex items-start justify-between gap-3">
+				<h3 class="card-title leading-tight break-words">{ it.Title }</h3>
+				<div class="text-yellow-500" aria-label="priority">{ stars(it.Priority) }</div>
+			</div>
+			if it.Notes != "" {
+				<p class="opacity-80">{ it.Notes }</p>
+			}
+			<div class="flex items-center gap-2">
+				<span class={ badgeClass(it.Status) + " text-xs uppercase" }>{ string(it.Status) }</span>
+				<span class="text-xs opacity-60">• id { it.ID }</span>
+			</div>
+			<div class="card-actions justify-end pt-2">
+				<button
+					class="btn btn-sm"
+					hx-post={ "/ui/todos/" + fmt.Sprint(it.ID) + "/status/doing" }
+					hx-target="#list"
+					hx-swap="outerHTML"
+				>Start ▶️</button>
+				<button
+					class="btn btn-success btn-sm"
+					hx-post={ "/ui/todos/" + fmt.Sprint(it.ID) + "/status/done" }
+					hx-target="#list"
+					hx-swap="outerHTML"
+				>Done ✅</button>
+				<button
+					class="btn btn-ghost btn-sm"
+					hx-post={ "/ui/todos/" + fmt.Sprint(it.ID) + "/delete" }
+					hx-target="#list"
+					hx-swap="outerHTML"
+				>Delete 🗑️</button>
+			</div>
+		</div>
+	</div>
+}
